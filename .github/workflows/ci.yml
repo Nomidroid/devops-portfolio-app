@@ -1,0 +1,26 @@
+name: Docker CI
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t devops-portfolio-app:test .
+
+      - name: Run container and test endpoint
+        run: |
+          docker run -d --name test-web -p 8080:80 devops-portfolio-app:test
+          sleep 3
+          curl -f http://localhost:8080
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f test-web
